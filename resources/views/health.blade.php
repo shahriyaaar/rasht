@@ -9,29 +9,114 @@
 
         <link rel="stylesheet" href="https://cdn.fontiran.com/font/Vazirmatn/Farsi/Vazirmatn-Variable.css">
 
-        @vite(['resources/css/app.css'])
-
+        {{-- Styles are inline on purpose: the health page must render even when
+             the front-end build is missing or broken. --}}
         <style>
+            :root {
+                --border: #e5e7eb;
+                --muted: #4b5563;
+                --healthy: #15803d;
+                --failing: #b91c1c;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
             body {
+                margin: 0;
+                padding: 1.5rem;
+                min-height: 100vh;
+                background: #f9fafb;
+                color: #111827;
                 font-family: 'Vazirmatn', Tahoma, sans-serif;
+                line-height: 1.6;
+            }
+
+            main {
+                margin: 0 auto;
+                max-width: 28rem;
+            }
+
+            h1 {
+                margin: 0 0 1.5rem;
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+
+            dl {
+                margin: 0;
+                border: 1px solid var(--border);
+                border-radius: 0.5rem;
+                background: #fff;
+            }
+
+            dl > div {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1rem;
+            }
+
+            dl > div + div {
+                border-top: 1px solid var(--border);
+            }
+
+            dt {
+                color: var(--muted);
+            }
+
+            dd {
+                margin: 0;
+                font-weight: 500;
+            }
+
+            .status-healthy {
+                color: var(--healthy);
+            }
+
+            .status-failing {
+                color: var(--failing);
+            }
+
+            .error {
+                margin-top: 1.5rem;
+                border: 1px solid #fecaca;
+                border-radius: 0.5rem;
+                background: #fef2f2;
+                padding: 1rem;
+            }
+
+            .error h2 {
+                margin: 0 0 0.5rem;
+                font-size: 1rem;
+                font-weight: 500;
+                color: #991b1b;
+            }
+
+            .error pre {
+                margin: 0;
+                overflow-x: auto;
+                font-size: 0.875rem;
+                color: #7f1d1d;
             }
         </style>
     </head>
-    <body class="min-h-screen bg-gray-50 p-6 text-gray-900">
-        <main class="mx-auto max-w-md">
-            <h1 class="mb-6 text-2xl font-semibold">وضعیت سلامت سیستم</h1>
+    <body>
+        <main>
+            <h1>وضعیت سلامت سیستم</h1>
 
-            <dl class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
-                <div class="flex items-center justify-between p-4">
-                    <dt class="text-gray-600">دیتابیس</dt>
-                    <dd class="font-medium {{ $healthy ? 'text-green-700' : 'text-red-700' }}">
+            <dl>
+                <div>
+                    <dt>دیتابیس</dt>
+                    <dd class="{{ $healthy ? 'status-healthy' : 'status-failing' }}">
                         {{ $healthy ? 'سالم' : 'خطا' }}
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between p-4">
-                    <dt class="text-gray-600">زمان پاسخ</dt>
-                    <dd class="font-medium">
+                <div>
+                    <dt>زمان پاسخ</dt>
+                    <dd>
                         @if ($responseTime === null)
                             —
                         @else
@@ -40,16 +125,16 @@
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between p-4">
-                    <dt class="text-gray-600">محیط</dt>
-                    <dd class="font-medium">{{ $environment }}</dd>
+                <div>
+                    <dt>محیط</dt>
+                    <dd>{{ $environment }}</dd>
                 </div>
             </dl>
 
             @if ($error !== null)
-                <div class="mt-6 rounded-lg border border-red-200 bg-red-50 p-4">
-                    <h2 class="mb-2 font-medium text-red-800">جزئیات خطا</h2>
-                    <pre class="overflow-x-auto text-left text-sm text-red-900" dir="ltr">{{ $error }}</pre>
+                <div class="error">
+                    <h2>جزئیات خطا</h2>
+                    <pre dir="ltr">{{ $error }}</pre>
                 </div>
             @endif
         </main>
